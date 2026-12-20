@@ -35,3 +35,5 @@
 ## Avaliação pela categoria
 
 Usando cada notícia com categoria como consulta, 61.8% dos 3 vizinhos mais próximos têm a mesma categoria que ela (no acaso, ~15%).
+
+Com o texto bruto, sem a limpeza da etapa 1, o mesmo número é 61.8%.

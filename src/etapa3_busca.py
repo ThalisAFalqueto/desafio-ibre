@@ -16,6 +16,7 @@ from etapa2_embeddings import MODELO  # a consulta tem que virar vetor com o MES
 
 RAIZ = Path(__file__).resolve().parent.parent
 NOTICIAS = RAIZ / "dados" / "noticias_limpas.json"
+BRUTAS = RAIZ / "dados" / "noticias_brutas.json"
 EMBEDDINGS = RAIZ / "dados" / "embeddings.npy"
 SAIDA = RAIZ / "resultados" / "busca.md"
 
@@ -75,9 +76,18 @@ def main():
     # 6 categorias com 8 notícias cada: no acaso, um vizinho tem a mesma categoria 7 em 47 vezes (~15%)
     precisao = precisao_por_categoria(noticias, embeddings)
     print(f"\nprecisão@3 pela categoria: {precisao:.1%} (no acaso, ~15%)")
+
+    # mesma avaliação com o texto bruto (sem a etapa 1), para ver quanto a limpeza muda a busca
+    with open(BRUTAS, encoding="utf-8") as f:
+        brutas = {n["id"]: n["texto"] for n in json.load(f)}
+    embeddings_brutos = modelo.encode([n["titulo"] + ". " + brutas[n["id"]] for n in noticias], normalize_embeddings=True)
+    precisao_bruta = precisao_por_categoria(noticias, embeddings_brutos)
+    print(f"precisão@3 com o texto bruto: {precisao_bruta:.1%}")
+
     linhas += ["## Avaliação pela categoria", "",
                f"Usando cada notícia com categoria como consulta, {precisao:.1%} dos 3 vizinhos mais próximos "
-               "têm a mesma categoria que ela (no acaso, ~15%).", ""]
+               "têm a mesma categoria que ela (no acaso, ~15%).", "",
+               f"Com o texto bruto, sem a limpeza da etapa 1, o mesmo número é {precisao_bruta:.1%}.", ""]
 
     SAIDA.parent.mkdir(exist_ok=True)
     SAIDA.write_text("\n".join(linhas), encoding="utf-8")

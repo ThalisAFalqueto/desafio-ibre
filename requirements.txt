@@ -1,0 +1,7 @@
+# no Linux sem GPU, instale antes o torch para CPU (ver "Como rodar" no README)
+torch==2.16.0
+sentence-transformers==6.3.0
+scikit-learn==1.10.0
+numpy==2.5.5
+pandas==3.1.2
+ipykernel==7.4.0  # só para abrir o notebook de exploração
