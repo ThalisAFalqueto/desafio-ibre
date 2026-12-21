@@ -54,19 +54,20 @@ resultados/
 
 Os textos vêm com HTML, tags, acentos codificados (`&ccedil;`, `&#231;`), espaços repetidos e comentários. Em 11 notícias também tem alguns pedaços de JavaScript.
 
-Te bastante coisa que não é notícia, como "Fonte: ...", "Compartilhe: Facebook | X | ...", "Todos os direitos reservados", "Assine a newsletter", "Publicidade" e links de "Leia também".
+Tem bastante coisa que não é notícia, como "Fonte: ...", "Compartilhe: Facebook | X | ...", "Todos os direitos reservados", "Assine a newsletter", "Publicidade" e links de "Leia também".
 
 Também há dois pares de notícias duplicadas, em que uma das cópias tem a fonte "Replicado de ...", e a notícia 47 ("Nota curta"), cujo texto é só "Dólar." e a fonte é "Desconhecida". As categorias estão equilibradas (8 ou 9 por tema, 13 sem tema) e a fonte não indica a categoria: as três fontes principais aparecem em todos os temas.
 
 ### Decisões
 
-- Remover `<script>` e comentários junto com o conteúdo(que costuma ser só código), antes de tirar as tags.
+- Remover `<script>` e comentários junto com o conteúdo (que costuma ser só código), antes de tirar as tags.
 - Quebrar o texto em parágrafos, tirar as tags, converter as entidades (`html.unescape`) e normalizar os espaços.
 - Descartar um parágrafo só quando ele **inteiro** bate com um padrão de lixo, para nunca cortar um pedaço de notícia (já que as notícias são curtas). Os padrões são os que apareceram na exploração.
-- Não passar para minúsculas nem tirar acentos ou stopwords(palavras com muita repetição) nessa etapa: o modelo de embeddings foi treinado com texto natural. Esse tipo de tratamento, quando necessário, fica para o TF-IDF.
+- Não passar para minúsculas nem tirar acentos ou stopwords (palavras com muita repetição) nessa etapa: o modelo de embeddings foi treinado com texto natural. Esse tipo de tratamento, quando necessário, fica para o TF-IDF.
 - Duplicatas: depois de limpos, os textos das notícias 9 e 52, e 32 e 55, ficaram idênticos. Fiquei com a original e descartei a cópia "Replicado de".
 - A notícia 47 foi descartada (menos de 5 palavras). Ela não tem conteúdo para buscar nem para classificar, então não aparece nas previsões.
 - No fim, o script confere que não sobrou `<`, `&nbsp`, "Leia também" nem "dataLayer" em nenhum texto.
+
 Resultado: 63 notícias entram, 60 saem (48 com categoria e 12 sem), em `dados/noticias_limpas.json`.
 
 ## Etapa 2 — Embeddings
@@ -113,7 +114,7 @@ A mais relevante (produção industrial recua) ficou em 2º. A 1ª fala de indú
 | 0.551 | 6 | Real tem a maior desvalorização entre moedas emergentes em 2024 |
 | 0.545 | 38 | Importações de bens de capital caem 5% e refletem juros elevados |
 
-O modelo priorizou a parte do dólar, e as notícias sobre exportação (balança comercial, petróleo, carne) ficaram fora do top 3. Uma consulta com dois assuntos vira um vetor "no meio" dos dois, e o top 3 pode acabar  cobrindo só um deles.
+O modelo priorizou a parte do dólar, e as notícias sobre exportação (balança comercial, petróleo, carne) ficaram fora do top 3. Uma consulta com dois assuntos vira um vetor "no meio" dos dois, e o top 3 pode acabar cobrindo só um deles.
 
 **Query própria: "comida mais cara no supermercado"**
 
@@ -182,6 +183,7 @@ As 12 previsões estão em `resultados/previsoes.csv`. A notícia 47 não tem pr
 
 Lendo as 12 notícias, concordo com 11. A que parece errada é a 31: "Confiança do comércio cai" foi para Inflação, mas uma notícia parecida com categoria, "Confiança da indústria sobe" (id 19), é de Atividade Econômica e também foi classificada como Inflação na validação. As sondagens de confiança confundem o modelo, e nessa previsão as duas primeiras opções estão empatadas em 20%.
 
+Confio mais ou menos nessas previsões. Na validação o modelo acertou umas 8 em cada 10, então é bem possível que duas ou três das 12 estejam erradas, mesmo que lendo só a 31 me pareça errada. O modelo dá probabilidade baixa para todas, entre 20% e 30%, então o número em si não diz muito. O que ajuda mais é olhar a distância entre a 1ª e a 2ª opção: na 16 e na 37 a diferença é grande, e nelas eu confio mais; na 4, na 31 e na 61 as duas ficam quase empatadas, e nelas eu confio menos.
 
 ## Avaliação crítica
 
